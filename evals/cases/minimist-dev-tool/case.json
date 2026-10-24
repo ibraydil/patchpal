@@ -1,0 +1,42 @@
+{
+  "dependency": {
+    "name": "minimist",
+    "version": "1.2.5",
+    "ecosystem": "npm",
+    "manifest": "package-lock.json",
+    "dev_only": true
+  },
+  "advisory": {
+    "id": "GHSA-xvch-5gv4-984h",
+    "cve": "CVE-2021-44906",
+    "summary": "Prototype Pollution in minimist",
+    "details": "Minimist prior to 1.2.6 and 0.2.4 is vulnerable to Prototype Pollution via file `index.js`, function `setKey()` (lines 69-95).",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "fixed_versions": [
+      "0.2.4",
+      "1.2.6"
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2021-44906",
+      "https://github.com/minimistjs/minimist/issues/11",
+      "https://github.com/substack/minimist/issues/164",
+      "https://github.com/minimistjs/minimist/pull/24",
+      "https://github.com/minimistjs/minimist/commit/34e20b8461118608703d6485326abbb8e35e1703"
+    ]
+  },
+  "enrichment": {
+    "cvss_score": 9.8,
+    "epss_score": 0.04581,
+    "epss_percentile": 0.91877,
+    "in_kev": false
+  },
+  "expected": {
+    "symbols": [
+      "minimist"
+    ],
+    "reachability": "no_evidence_found",
+    "verdict": "dev_only",
+    "priority": "P3",
+    "fix_version": "1.2.6"
+  }
+}

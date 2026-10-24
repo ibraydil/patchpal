@@ -1,0 +1,41 @@
+{
+  "dependency": {
+    "name": "jinja2",
+    "version": "2.10",
+    "ecosystem": "PyPI",
+    "manifest": "requirements.txt",
+    "dev_only": false
+  },
+  "advisory": {
+    "id": "GHSA-462w-v97r-4m45",
+    "cve": "CVE-2019-10906",
+    "summary": "Jinja2 sandbox escape via string formatting",
+    "details": "In Pallets Jinja before 2.10.1, `str.format_map` allows a sandbox escape.\n\nThe sandbox is used to restrict what code can be evaluated when rendering untrusted, user-provided templates. Due to the way string formatting works in Python, the `str.format_map` method could be used to escape the sandbox.\n\nThis issue was previously addressed for the `str.format` method in Jinja 2.8.1, which discusses the issue in detail. However, the less-common `str.format_map` method was overlooked. This release applies the same sandboxing to both methods.\n\nIf you cannot upgrade Jinja, you can override the `is_safe_attribute` method on the sandbox and explicitly disallow the `format_map` method on string objects.",
+    "cvss_vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
+    "fixed_versions": [
+      "2.10.1"
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2019-10906",
+      "https://usn.ubuntu.com/4011-2",
+      "https://usn.ubuntu.com/4011-1",
+      "https://palletsprojects.com/blog/jinja-2-10-1-released",
+      "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/TS7IVZAJBWOHNRDMFJDIZVFCMRP6YIUQ"
+    ]
+  },
+  "enrichment": {
+    "cvss_score": 8.6,
+    "epss_score": 0.03633,
+    "epss_percentile": 0.89892,
+    "in_kev": false
+  },
+  "expected": {
+    "symbols": [
+      "SandboxedEnvironment"
+    ],
+    "reachability": "vulnerable_code_called",
+    "verdict": "relevant",
+    "priority": "P1",
+    "fix_version": "2.10.1"
+  }
+}

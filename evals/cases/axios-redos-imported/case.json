@@ -1,0 +1,41 @@
+{
+  "dependency": {
+    "name": "axios",
+    "version": "0.21.0",
+    "ecosystem": "npm",
+    "manifest": "package-lock.json",
+    "dev_only": false
+  },
+  "advisory": {
+    "id": "GHSA-cph5-m8f7-6c5x",
+    "cve": "CVE-2021-3749",
+    "summary": "axios Inefficient Regular Expression Complexity vulnerability",
+    "details": "axios before v0.21.2 is vulnerable to Inefficient Regular Expression Complexity.",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "fixed_versions": [
+      "0.21.2"
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2021-3749",
+      "https://github.com/axios/axios/commit/5b457116e31db0e88fede6c428e969e87f290929",
+      "https://www.oracle.com/security-alerts/cpujul2022.html",
+      "https://www.npmjs.com/package/axios",
+      "https://lists.apache.org/thread.html/rfc5c478053ff808671aef170f3d9fc9d05cc1fab8fb64431edc66103@%3Ccommits.druid.apache.org%3E"
+    ]
+  },
+  "enrichment": {
+    "cvss_score": 7.5,
+    "epss_score": 0.08515,
+    "epss_percentile": 0.95184,
+    "in_kev": false
+  },
+  "expected": {
+    "symbols": [
+      "trim"
+    ],
+    "reachability": "package_imported",
+    "verdict": "relevant",
+    "priority": "P2",
+    "fix_version": "0.21.2"
+  }
+}

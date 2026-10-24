@@ -1,0 +1,41 @@
+{
+  "dependency": {
+    "name": "lodash",
+    "version": "4.17.20",
+    "ecosystem": "npm",
+    "manifest": "package-lock.json",
+    "dev_only": false
+  },
+  "advisory": {
+    "id": "GHSA-35jh-r3h4-6jhm",
+    "cve": "CVE-2021-23337",
+    "summary": "Command Injection in lodash",
+    "details": "`lodash` versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+    "fixed_versions": [
+      "4.17.21"
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2021-23337",
+      "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+      "https://www.oracle.com/security-alerts/cpuoct2021.html",
+      "https://www.oracle.com/security-alerts/cpujul2022.html",
+      "https://www.oracle.com/security-alerts/cpujan2022.html"
+    ]
+  },
+  "enrichment": {
+    "cvss_score": 7.2,
+    "epss_score": 0.20608,
+    "epss_percentile": 0.97585,
+    "in_kev": false
+  },
+  "expected": {
+    "symbols": [
+      "template"
+    ],
+    "reachability": "package_imported",
+    "verdict": "relevant",
+    "priority": "P2",
+    "fix_version": "4.17.21"
+  }
+}

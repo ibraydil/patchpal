@@ -1,0 +1,39 @@
+{
+  "dependency": {
+    "name": "pillow",
+    "version": "8.0.0",
+    "ecosystem": "PyPI",
+    "manifest": "requirements.txt",
+    "dev_only": false
+  },
+  "advisory": {
+    "id": "GHSA-j7hp-h8jx-5ppr",
+    "cve": "CVE-2023-4863",
+    "summary": "libwebp: OOB write in BuildHuffmanTable",
+    "details": "Heap buffer overflow in libwebp allow a remote attacker to perform an out of bounds memory write via a crafted HTML page.",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "fixed_versions": [
+      "10.0.1"
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-4863",
+      "https://github.com/qnighy/libwebp-sys2-rs/pull/21",
+      "https://github.com/python-pillow/Pillow/pull/7395",
+      "https://github.com/jaredforth/webp/pull/30",
+      "https://github.com/electron/electron/pull/39823"
+    ]
+  },
+  "enrichment": {
+    "cvss_score": 8.8,
+    "epss_score": 0.99979,
+    "epss_percentile": 0.99979,
+    "in_kev": true
+  },
+  "expected": {
+    "symbols": [],
+    "reachability": "package_imported",
+    "verdict": "relevant",
+    "priority": "P1",
+    "fix_version": "10.0.1"
+  }
+}
