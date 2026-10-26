@@ -1,7 +1,7 @@
 import pytest
 
 from patchpal.agents import llm
-from patchpal.agents.llm import BudgetExceeded, CallBudget, ClaudeLLM, create_llm, detect_provider
+from patchpal.agents.llm import BudgetExceeded, CallBudget, create_llm, detect_provider
 
 PROVIDER_VARIABLES = [
     "PATCHPAL_LLM",
@@ -26,9 +26,10 @@ def test_no_keys_means_no_llm():
 def test_claude_key_selects_claude(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(llm, "ClaudeLLM", lambda model: f"claude:{model}")
 
     assert detect_provider() == "claude"
-    assert isinstance(create_llm(), ClaudeLLM)
+    assert create_llm() == "claude:claude-opus-5-5"
 
 
 def test_provider_can_be_forced(monkeypatch):
