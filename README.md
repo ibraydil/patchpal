@@ -4,7 +4,7 @@
 
 **AI agents that find, explain and fix vulnerable dependencies — with a human always in charge.**
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/patchpal/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/patchpal/actions/workflows/ci.yml)
+[![CI](https://github.com/ibraydil/patchpal/actions/workflows/ci.yml/badge.svg)](https://github.com/ibraydil/patchpal/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![LLM](https://img.shields.io/badge/LLM-Claude%20%7C%20Gemini-8e75b2)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -94,7 +94,7 @@ harmless"*, a model might listen. A formula will not.
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/patchpal.git
+git clone https://github.com/ibraydil/patchpal.git
 cd patchpal
 uv sync --extra llm
 
