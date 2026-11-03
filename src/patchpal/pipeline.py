@@ -4,8 +4,8 @@ from pathlib import Path
 import httpx
 
 from patchpal.agents.investigate import find_vulnerable_symbols
-from patchpal.agents.llm import LLM
-from patchpal.agents.triage import triage
+from patchpal.agents.llm import AgentTeam, Backend
+from patchpal.agents.triage import TriageResult, triage
 from patchpal.manifests import find_dependencies
 from patchpal.models import Advisory, Dependency, Enrichment, Finding
 from patchpal.prioritize import assess
@@ -19,7 +19,7 @@ from patchpal.versions import choose_fix_version
 logger = logging.getLogger("patchpal")
 
 
-def scan(repo: Path, client: httpx.Client, llm: LLM | None) -> list[Finding]:
+def scan(repo: Path, client: httpx.Client, llm: Backend | None) -> list[Finding]:
     dependencies = find_dependencies(repo)
     logger.info("found %d pinned dependencies", len(dependencies))
     findings = find_vulnerable_dependencies(client, dependencies)
@@ -60,10 +60,18 @@ def new_finding(
 
 
 def analyze(
-    repo: Path, finding: Finding, llm: LLM | None, symbols: list[str] | None = None
+    repo: Path, finding: Finding, llm: Backend | None, symbols: list[str] | None = None
 ) -> None:
+    if isinstance(llm, AgentTeam):
+        llm.analyze(repo, finding)
+        return
     if symbols is None:
         symbols = find_vulnerable_symbols(llm, finding.dependency.name, finding.advisory)
+    apply_rules(repo, finding, symbols)
+    apply_triage(finding, *triage(llm, finding))
+
+
+def apply_rules(repo: Path, finding: Finding, symbols: list[str]) -> None:
     finding.symbols = symbols
     finding.evidence = find_evidence(repo, finding.dependency, finding.symbols)
     finding.reachability = summarize(finding.evidence)
@@ -71,7 +79,9 @@ def analyze(
         finding.dependency.version, finding.advisory.fixed_versions
     )
     finding.assessment = assess(finding)
-    result, source = triage(llm, finding)
+
+
+def apply_triage(finding: Finding, result: TriageResult, source: str) -> None:
     finding.verdict = result.verdict
     finding.explanation = result.explanation
     finding.explained_by = source

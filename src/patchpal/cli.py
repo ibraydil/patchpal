@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 from pydantic import TypeAdapter
 
-from patchpal.agents.llm import LLM, create_llm
+from patchpal.agents.llm import Backend, create_llm
 from patchpal.fix import apply_fix
 from patchpal.github import branch_name, open_pull_request, push_branch
 from patchpal.models import Dependency, Finding, canonical_name
@@ -53,12 +53,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def scan_repo(path: Path, llm: LLM | None) -> list[Finding]:
+def scan_repo(path: Path, llm: Backend | None) -> list[Finding]:
     with httpx.Client(timeout=30) as client:
         return scan(path, client, llm)
 
 
-def run_scan(args: argparse.Namespace, llm: LLM | None) -> int:
+def run_scan(args: argparse.Namespace, llm: Backend | None) -> int:
     findings = scan_repo(args.path, llm)
     args.output.write_text(markdown_report(args.path.resolve().name, findings))
     print(f"Report saved to {args.output}")
@@ -68,7 +68,7 @@ def run_scan(args: argparse.Namespace, llm: LLM | None) -> int:
     return 0
 
 
-def run_fix(args: argparse.Namespace, llm: LLM | None) -> int:
+def run_fix(args: argparse.Namespace, llm: Backend | None) -> int:
     findings = [
         finding
         for finding in scan_repo(args.path, llm)

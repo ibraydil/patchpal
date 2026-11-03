@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from patchpal.agents.llm import LLM, create_llm
+from patchpal.agents.llm import Backend, create_llm
 from patchpal.models import Advisory, Dependency, Enrichment, Finding
 from patchpal.pipeline import analyze
 
@@ -22,7 +22,7 @@ def load_case(folder: Path) -> tuple[Finding, dict]:
     return finding, case["expected"]
 
 
-def run_case(folder: Path, llm: LLM | None) -> dict:
+def run_case(folder: Path, llm: Backend | None) -> dict:
     finding, expected = load_case(folder)
     symbols = None if llm else expected["symbols"]
     analyze(folder / "repo", finding, llm, symbols)
