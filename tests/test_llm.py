@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 from patchpal.agents import llm
@@ -46,3 +48,25 @@ def test_budget_stops_extra_calls():
 
     with pytest.raises(BudgetExceeded):
         budget.spend()
+
+
+def test_adk_backend_can_be_selected(monkeypatch):
+    monkeypatch.setenv("PATCHPAL_LLM", "adk")
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(llm, "create_adk_team", lambda model: f"adk:{model}")
+
+    assert create_llm() == "adk:gemini-2.5-flash"
+
+
+def test_adk_without_key_stays_offline(monkeypatch):
+    monkeypatch.setenv("PATCHPAL_LLM", "adk")
+
+    assert create_llm() is None
+
+
+def test_adk_without_extra_stays_offline(monkeypatch):
+    monkeypatch.setenv("PATCHPAL_LLM", "adk")
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setitem(sys.modules, "patchpal.agents.adk_team", None)
+
+    assert create_llm() is None
