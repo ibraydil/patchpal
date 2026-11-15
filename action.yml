@@ -1,0 +1,53 @@
+name: PatchPal scan
+description: Find vulnerable dependencies and write a prioritised report to the workflow summary.
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: Folder to scan.
+    default: "."
+  llm:
+    description: "LLM backend: none, claude, gemini or adk."
+    default: none
+  gemini-api-key:
+    description: Gemini API key for the gemini or adk backend.
+    default: ""
+  anthropic-api-key:
+    description: Anthropic API key for the claude backend.
+    default: ""
+
+outputs:
+  report:
+    description: Path to the Markdown report.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v6
+
+    - id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        PATCHPAL_LLM: ${{ inputs.llm }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        REPORT: ${{ runner.temp }}/patchpal-report.md
+        JSON_REPORT: ${{ runner.temp }}/patchpal-report.json
+      run: |
+        no_llm=""
+        if [ "$PATCHPAL_LLM" = "none" ]; then no_llm="--no-llm"; fi
+        uv run --project "$GITHUB_ACTION_PATH" --locked --no-dev --extra llm --extra adk \
+          patchpal scan "$SCAN_PATH" --output "$REPORT" --json "$JSON_REPORT" $no_llm
+        cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+        echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: patchpal-report
+        path: |
+          ${{ runner.temp }}/patchpal-report.md
+          ${{ runner.temp }}/patchpal-report.json
