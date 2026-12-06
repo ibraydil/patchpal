@@ -1,7 +1,11 @@
 import os
+from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import Protocol
 
 from pydantic import BaseModel
+
+from patchpal.models import Finding
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_CLAUDE_MODEL = "claude-opus-5-5"
@@ -17,6 +21,14 @@ SYSTEM_INSTRUCTION = (
 
 class LLM(Protocol):
     def ask[T: BaseModel](self, prompt: str, schema: type[T]) -> T: ...
+
+
+class AgentTeam(ABC):
+    @abstractmethod
+    def analyze(self, repo: Path, finding: Finding) -> None: ...
+
+
+type Backend = LLM | AgentTeam
 
 
 class BudgetExceeded(Exception):
@@ -80,7 +92,7 @@ class GeminiLLM:
         return schema.model_validate_json(response.text)
 
 
-def create_llm() -> LLM | None:
+def create_llm() -> Backend | None:
     provider = os.environ.get("PATCHPAL_LLM") or detect_provider()
     model = os.environ.get("PATCHPAL_MODEL")
     try:
@@ -88,16 +100,30 @@ def create_llm() -> LLM | None:
             return ClaudeLLM(model or DEFAULT_CLAUDE_MODEL)
         if provider == "gemini":
             return GeminiLLM(model or DEFAULT_GEMINI_MODEL)
+        if provider == "adk" and has_gemini_credentials():
+            return create_adk_team(model or DEFAULT_GEMINI_MODEL)
     except ImportError:
         return None
     return None
 
 
+def create_adk_team(model: str) -> AgentTeam:
+    from patchpal.agents.adk_team import AdkTeam
+
+    return AdkTeam(model)
+
+
 def detect_provider() -> str | None:
     if os.environ.get("ANTHROPIC_API_KEY"):
         return "claude"
-    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
-        return "gemini"
-    if os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").lower() == "true":
+    if has_gemini_credentials():
         return "gemini"
     return None
+
+
+def has_gemini_credentials() -> bool:
+    return bool(
+        os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+        or os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").lower() == "true"
+    )
