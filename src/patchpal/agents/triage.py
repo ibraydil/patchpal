@@ -30,7 +30,11 @@ def ask_llm(llm: LLM, finding: Finding) -> TriageResult | None:
     except Exception as error:
         logger.warning("triage agent failed, using rules: %s", error)
         return None
-    invented = unknown_facts(result.explanation, facts_in(facts))
+    return checked_result(result, finding)
+
+
+def checked_result(result: TriageResult, finding: Finding) -> TriageResult | None:
+    invented = unknown_facts(result.explanation, facts_in(known_facts(finding)))
     if invented:
         logger.warning("triage agent invented facts %s, using rules", invented)
         return None

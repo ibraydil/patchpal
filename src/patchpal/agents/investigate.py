@@ -25,10 +25,14 @@ def find_vulnerable_symbols(llm: LLM | None, package: str, advisory: Advisory) -
     except Exception as error:
         logger.warning("investigate agent failed, continuing without symbols: %s", error)
         return []
+    return accepted_symbols(result.symbols, advisory)
+
+
+def accepted_symbols(symbols: list[str], advisory: Advisory) -> list[str]:
     advisory_text = advisory.summary + "\n" + advisory.details
     return [
         symbol
-        for symbol in result.symbols[:MAX_SYMBOLS]
+        for symbol in symbols[:MAX_SYMBOLS]
         if SYMBOL_PATTERN.match(symbol) and symbol.split(".")[-1] in advisory_text
     ]
 
