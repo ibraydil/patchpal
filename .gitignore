@@ -8,3 +8,7 @@ dist/
 patchpal-report.md
 patchpal-report.json
 .env
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
