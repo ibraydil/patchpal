@@ -20,3 +20,36 @@ jobs:
         run: uv run pytest --cov=patchpal --cov-fail-under=80
       - name: Eval
         run: uv run python evals/run_evals.py
+      - name: ADK agent tests
+        run: |
+          uv sync --locked --extra adk
+          uv run pytest tests/test_adk_team.py
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t patchpal:ci .
+      - name: Run image
+        run: docker run --rm patchpal:ci --help
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          path: examples/vulnerable-app
