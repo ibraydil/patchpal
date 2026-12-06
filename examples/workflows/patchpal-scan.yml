@@ -1,0 +1,20 @@
+name: PatchPal scan
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ibraydil/patchpal@main
+        with:
+          path: .
+          llm: adk
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
